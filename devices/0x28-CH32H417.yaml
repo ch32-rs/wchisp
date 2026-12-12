@@ -50,23 +50,41 @@ config_registers:
       - bit_range: [23, 16]
         name: DATA1
   - offset: 0x08
-    name: WRP01
-    # Each bit represents 4K bytes (16 pages) to store the write protection status
+    name: WRP
+    # Bootloader reply packs WRPR0..WRPR3 (one byte each, no inverse bytes), like
+    # FLASH_WPR (CH32H417RM V1.7 sec. 46.4.8). One bit per sector, 0 = protected:
+    # 8K sectors on 960K parts (DBMODE=1), 4K on 480K parts (DBMODE=0), RM Table 46-5.
     description: Flash memory write protection status
     type: u32
     reset: 0xFFFFFFFF
     explanation:
       0xFFFFFFFF: Unprotected
-      _: Some 4K sections are protected
-  - offset: 0x0c
-    name: WRP23
-    # Each bit represents 4K bytes (16 pages) to store the write protection status
-    description: Flash memory write protection status
-    type: u32
-    reset: 0xFFFFFFFF
-    explanation:
-      0xFFFFFFFF: Unprotected
-      _: Some 4K sections are protected
+      _: Some sectors are protected
+    fields:
+      - bit_range: [7, 0]
+        name: WRPR0
+        description: Sectors 0-7
+        explanation:
+          0xff: Unprotected
+          _: Some sectors are protected
+      - bit_range: [15, 8]
+        name: WRPR1
+        description: Sectors 8-15
+        explanation:
+          0xff: Unprotected
+          _: Some sectors are protected
+      - bit_range: [23, 16]
+        name: WRPR2
+        description: Sectors 16-23
+        explanation:
+          0xff: Unprotected
+          _: Some sectors are protected
+      - bit_range: [31, 24]
+        name: WRPR3
+        description: Bits 0-6 sectors 24-30, bit 7 sectors 31 and up
+        explanation:
+          0xff: Unprotected
+          _: Some sectors are protected
 variants:
   - name: CH32H417QEU6
     chip_id: 0x70
