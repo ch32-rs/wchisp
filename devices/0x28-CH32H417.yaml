@@ -68,6 +68,20 @@ config_registers:
       0xFFFFFFFF: Unprotected
       _: Some 4K sections are protected
 variants:
+  # Source: EVT/EXAM/SRC/Peripheral/src/ch32h417_dbgmcu.c in vendor
+  # SDK
+  - name: CH32H415REU6
+    chip_id: 0x50
+    flash_size: 960K 
+  - name: CH32H416RDU6
+    chip_id: 0x60
+    flash_size: 480K 
   - name: CH32H417QEU6
     chip_id: 0x70
     flash_size: 960K 
+  - name: CH32H417MEU6
+    chip_id: 0x71
+    flash_size: 960K
+  - name: CH32H417WEU6
+    chip_id: 0x72
+    flash_size: 960K
