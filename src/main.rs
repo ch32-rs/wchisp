@@ -383,7 +383,21 @@ fn get_flashing(cli: &Cli) -> Result<Flashing<'_>> {
     if cli.usb {
         Flashing::new_from_usb(cli.device)
     } else if cli.serial {
-        Flashing::new_from_serial(cli.port.as_deref(), cli.baudrate)
+        let start_time = std::time::Instant::now();
+        let mut result;
+        if cli.retry > 0 {
+            log::info!("Retrying connection for {} seconds", cli.retry);
+        }
+        loop {
+            result = Flashing::new_from_serial(cli.port.as_deref(), cli.baudrate);
+            if result.is_ok() {
+                return result;
+            }
+            if start_time.elapsed().as_secs() > cli.retry as u64 {
+                return result;
+            }
+            sleep(Duration::from_millis(100));
+        }
     } else {
         unreachable!("No transport specified");
     }
